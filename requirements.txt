@@ -1,0 +1,4 @@
+PyQt6>=6.6.0
+websocket-client>=1.6.0
+protobuf>=4.24.0
+requests>=2.31.0

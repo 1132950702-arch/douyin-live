@@ -1,4 +1,4 @@
-name: Package Application
+name: Package Python App
 
 on:
   push:
@@ -11,69 +11,24 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
+    - name: Set up Python
+      uses: actions/setup-python@v4
       with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: 'maven'
+        python-version: '3.10'
+        cache: 'pip'
 
-    - name: Build with Maven
-      run: mvn clean package -DskipTests
-
-    - name: Create Distribution Directory
-      run: mkdir dist
-
-    - name: Package with jpackage (Windows)
+    - name: Install Dependencies
       run: |
-        jpackage ^
-          --name "DouyinLiveNotifier" ^
-          --input target ^
-          --main-jar douyin-like-notifier-1.0.0.jar ^
-          --type app-image ^
-          --dest dist ^
-          --java-options "-Dfile.encoding=UTF-8" ^
-          --app-version "1.0.0" ^
-          --win-console
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pyinstaller
 
-    - name: Upload Windows Artifact
+    - name: Build with PyInstaller
+      run: |
+        pyinstaller --noconsole --onefile --windowed --name "DouyinLiveNotifier" main.py
+
+    - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
         name: DouyinLiveNotifier-Windows
-        path: dist/DouyinLiveNotifier
-
-  build-mac:
-    runs-on: macos-latest
-    steps:
-    - uses: actions/checkout@v4
-
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: 'maven'
-
-    - name: Build with Maven
-      run: mvn clean package -DskipTests
-
-    - name: Create Distribution Directory
-      run: mkdir dist
-
-    - name: Package with jpackage (macOS)
-      run: |
-        jpackage \
-          --name "抖音点赞感谢" \
-          --input target \
-          --main-jar douyin-like-notifier-1.0.0.jar \
-          --type app-image \
-          --dest dist \
-          --java-options "-Dfile.encoding=UTF-8" \
-          --app-version "1.0.0" \
-          --mac-package-name "com.likenotifier"
-
-    - name: Upload macOS Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: DouyinLiveNotifier-Mac
-        path: dist/抖音点赞感谢.app
+        path: dist/DouyinLiveNotifier.exe
