@@ -1,0 +1,180 @@
+/* ========================================
+   透明叠加层样式
+   用于OBS浏览器源
+   ======================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    width: 1920px;
+    height: 1080px;
+    /* 完全透明背景 - OBS会自动处理透明度 */
+    background: transparent;
+    overflow: hidden;
+    font-family: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', Arial, sans-serif;
+}
+
+/* 弹幕容器 - 固定在右侧 */
+#danmaku-container {
+    position: fixed;
+    right: 50px;
+    bottom: 0;
+    width: 400px;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    /* 不阻挡鼠标事件 */
+}
+
+/* 弹幕项 - 从下往上浮动 */
+.danmaku-item {
+    position: absolute;
+    bottom: -150px;
+    /* 从底部下方开始 */
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 25px;
+    border-radius: 50px;
+    font-size: 32px;
+    font-weight: bold;
+    white-space: nowrap;
+
+    /* 文字描边效果 */
+    text-shadow:
+        -2px -2px 4px rgba(0, 0, 0, 0.8),
+        2px -2px 4px rgba(0, 0, 0, 0.8),
+        -2px 2px 4px rgba(0, 0, 0, 0.8),
+        2px 2px 4px rgba(0, 0, 0, 0.8),
+        0 0 20px rgba(255, 255, 255, 0.5);
+
+    /* 渐变背景 */
+    background: linear-gradient(135deg,
+            rgba(255, 107, 107, 0.95),
+            rgba(255, 140, 107, 0.95));
+
+    /* 发光效果 */
+    box-shadow: 0 0 30px rgba(255, 107, 107, 0.8),
+        0 0 60px rgba(255, 107, 107, 0.4);
+
+    /* 上浮动画 */
+    animation: float-up 8s linear forwards;
+
+    z-index: 1000;
+}
+
+/* 小猫图标 */
+.danmaku-item .cat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: white;
+    padding: 3px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* 从下往上浮动动画 */
+@keyframes float-up {
+    0% {
+        bottom: -150px;
+        opacity: 0;
+        transform: scale(0.8);
+    }
+
+    10% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    90% {
+        opacity: 1;
+    }
+
+    100% {
+        bottom: 1200px;
+        opacity: 0;
+        transform: scale(0.9);
+    }
+}
+
+/* 不同颜色主题的弹幕样式 */
+.danmaku-item.color-1 {
+    background: linear-gradient(135deg,
+            rgba(255, 107, 107, 0.95),
+            rgba(255, 140, 107, 0.95));
+    color: #fff;
+    box-shadow: 0 0 30px rgba(255, 107, 107, 0.8);
+}
+
+.danmaku-item.color-2 {
+    background: linear-gradient(135deg,
+            rgba(72, 219, 251, 0.95),
+            rgba(107, 140, 255, 0.95));
+    color: #fff;
+    box-shadow: 0 0 30px rgba(107, 140, 255, 0.8);
+}
+
+.danmaku-item.color-3 {
+    background: linear-gradient(135deg,
+            rgba(255, 193, 7, 0.95),
+            rgba(255, 138, 101, 0.95));
+    color: #fff;
+    box-shadow: 0 0 30px rgba(255, 193, 7, 0.8);
+}
+
+.danmaku-item.color-4 {
+    background: linear-gradient(135deg,
+            rgba(156, 39, 176, 0.95),
+            rgba(233, 30, 99, 0.95));
+    color: #fff;
+    box-shadow: 0 0 30px rgba(233, 30, 99, 0.8);
+}
+
+.danmaku-item.color-5 {
+    background: linear-gradient(135deg,
+            rgba(76, 175, 80, 0.95),
+            rgba(139, 195, 74, 0.95));
+    color: #fff;
+    box-shadow: 0 0 30px rgba(76, 175, 80, 0.8);
+}
+
+/* 用户名样式 */
+.danmaku-item .username {
+    color: #ffe57f;
+    text-shadow:
+        -1px -1px 2px rgba(0, 0, 0, 0.8),
+        1px -1px 2px rgba(0, 0, 0, 0.8),
+        -1px 1px 2px rgba(0, 0, 0, 0.8),
+        1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* 感谢语样式 */
+.danmaku-item .message {
+    margin-left: 5px;
+}
+
+/* 连接状态指示器（右上角小圆点） */
+#status-indicator {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff4444;
+    box-shadow: 0 0 10px rgba(255, 68, 68, 0.8);
+    z-index: 9999;
+    opacity: 0.7;
+    transition: background 0.3s;
+}
+
+#status-indicator.connected {
+    background: #44ff44;
+    box-shadow: 0 0 10px rgba(68, 255, 68, 0.8);
+}

@@ -1,0 +1,32 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: douyin-like-notifier
+
+# 直播间配置
+liveroom:
+  # 你的抖音直播间URL（请修改为你的实际直播间地址）
+  url: "https://live.douyin.com/357626301151"
+  
+  # 感谢语列表（会随机选择）
+  thank-messages:
+    - "颜值+1"
+    - "实力+1"
+    - "魅力+1"
+    - "人气+1"
+    - "才艺+1"
+    - "气质+1"
+    - "好评+1"
+    - "支持+1"
+
+# WebSocket配置
+websocket:
+  endpoint: /ws/likes
+  
+# 日志配置
+logging:
+  level:
+    com.likenotifier: INFO
+    cool.scx.live_room_watcher: DEBUG

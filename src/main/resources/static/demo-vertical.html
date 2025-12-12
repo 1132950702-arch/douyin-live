@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>点赞感谢效果演示 - 上下滚动</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 1920px;
+            height: 1080px;
+            background: transparent;
+            overflow: hidden;
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', Arial, sans-serif;
+        }
+
+        /* 弹幕容器 - 固定在右侧 */
+        #danmaku-container {
+            position: fixed;
+            right: 50px;
+            bottom: 0;
+            width: 400px;
+            height: 100%;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        /* 弹幕项 - 从下往上浮动 */
+        .danmaku-item {
+            position: absolute;
+            bottom: -150px;
+            /* 从底部下方开始 */
+            right: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 32px;
+            font-weight: bold;
+            white-space: nowrap;
+
+            /* 文字描边效果 */
+            text-shadow:
+                -2px -2px 4px rgba(0, 0, 0, 0.8),
+                2px -2px 4px rgba(0, 0, 0, 0.8),
+                -2px 2px 4px rgba(0, 0, 0, 0.8),
+                2px 2px 4px rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(255, 255, 255, 0.5);
+
+            /* 渐变背景 */
+            background: linear-gradient(135deg,
+                    rgba(255, 107, 107, 0.95),
+                    rgba(255, 140, 107, 0.95));
+
+            /* 发光效果 */
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.8),
+                0 0 60px rgba(255, 107, 107, 0.4);
+
+            /* 上浮动画 */
+            animation: float-up 8s linear forwards;
+
+            z-index: 1000;
+        }
+
+        /* 小猫图标 */
+        .danmaku-item .cat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: white;
+            padding: 3px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 从下往上浮动动画 */
+        @keyframes float-up {
+            0% {
+                bottom: -150px;
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            10% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                bottom: 1200px;
+                opacity: 0;
+                transform: scale(0.9);
+            }
+        }
+
+        /* 不同颜色主题 */
+        .danmaku-item.color-1 {
+            background: linear-gradient(135deg,
+                    rgba(255, 107, 107, 0.95),
+                    rgba(255, 140, 107, 0.95));
+            color: #fff;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.8);
+        }
+
+        .danmaku-item.color-2 {
+            background: linear-gradient(135deg,
+                    rgba(72, 219, 251, 0.95),
+                    rgba(107, 140, 255, 0.95));
+            color: #fff;
+            box-shadow: 0 0 30px rgba(107, 140, 255, 0.8);
+        }
+
+        .danmaku-item.color-3 {
+            background: linear-gradient(135deg,
+                    rgba(255, 193, 7, 0.95),
+                    rgba(255, 138, 101, 0.95));
+            color: #fff;
+            box-shadow: 0 0 30px rgba(255, 193, 7, 0.8);
+        }
+
+        .danmaku-item.color-4 {
+            background: linear-gradient(135deg,
+                    rgba(156, 39, 176, 0.95),
+                    rgba(233, 30, 99, 0.95));
+            color: #fff;
+            box-shadow: 0 0 30px rgba(233, 30, 99, 0.8);
+        }
+
+        .danmaku-item.color-5 {
+            background: linear-gradient(135deg,
+                    rgba(76, 175, 80, 0.95),
+                    rgba(139, 195, 74, 0.95));
+            color: #fff;
+            box-shadow: 0 0 30px rgba(76, 175, 80, 0.8);
+        }
+
+        /* 用户名样式 */
+        .danmaku-item .username {
+            color: #ffe57f;
+            text-shadow:
+                -1px -1px 2px rgba(0, 0, 0, 0.8),
+                1px -1px 2px rgba(0, 0, 0, 0.8),
+                -1px 1px 2px rgba(0, 0, 0, 0.8),
+                1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        /* 感谢语样式 */
+        .danmaku-item .message {
+            margin-left: 5px;
+        }
+
+        /* 控制面板 */
+        .control-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            z-index: 10000;
+        }
+
+        .control-panel h3 {
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+
+        .control-panel button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .control-panel button:hover {
+            transform: scale(1.05);
+        }
+
+        .info-text {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #aaa;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 弹幕容器 -->
+    <div id="danmaku-container"></div>
+
+    <!-- 控制面板 -->
+    <div class="control-panel">
+        <h3>🎬 效果演示控制台</h3>
+        <button onclick="sendTestDanmaku()">发送一条测试弹幕</button>
+        <button onclick="startAutoDemo()">开始自动演示</button>
+        <button onclick="stopAutoDemo()">停止演示</button>
+        <div class="info-text">
+            💡 这是上下滚动的弹幕效果演示<br>
+            每条弹幕前都有可爱的小猫图标
+        </div>
+    </div>
+
+    <script>
+        let colorIndex = 0;
+        let autoInterval = null;
+
+        // 测试数据
+        const testUsers = [
+            '直播间老铁', '路过的小可爱', '颜值担当', '实力主播',
+            '魅力四射', '人气王者', '才艺大师', '最强王者',
+            '超级粉丝', '忠实观众', '铁杆支持', '热情网友'
+        ];
+
+        const testMessages = [
+            '颜值+1', '实力+1', '魅力+1', '人气+1', '才艺+1',
+            '气质+1', '好评+1', '支持+1', '厉害+1', '赞+1'
+        ];
+
+        function createDanmaku(nickname, message) {
+            const container = document.getElementById('danmaku-container');
+
+            // 创建弹幕元素
+            const danmaku = document.createElement('div');
+            danmaku.className = `danmaku-item color-${(colorIndex % 5) + 1}`;
+            colorIndex++;
+
+            // 构建内容
+            danmaku.innerHTML = `
+                <img src="cat-icon.png" alt="cat" class="cat-icon">
+                <span class="username">${escapeHtml(nickname)}</span>
+                <span class="message">${escapeHtml(message)}</span>
+            `;
+
+            // 添加到容器
+            container.appendChild(danmaku);
+
+            // 动画结束后移除
+            setTimeout(() => {
+                danmaku.remove();
+            }, 8000);
+        }
+
+        function sendTestDanmaku() {
+            const user = testUsers[Math.floor(Math.random() * testUsers.length)];
+            const message = testMessages[Math.floor(Math.random() * testMessages.length)];
+            createDanmaku(user, message);
+        }
+
+        function startAutoDemo() {
+            stopAutoDemo(); // 先停止之前的
+
+            // 立即发送一条
+            sendTestDanmaku();
+
+            // 每1.5秒发送一条
+            autoInterval = setInterval(() => {
+                sendTestDanmaku();
+            }, 1500);
+        }
+
+        function stopAutoDemo() {
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 页面加载后自动开始演示
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                startAutoDemo();
+            }, 500);
+        });
+    </script>
+</body>
+
+</html>
